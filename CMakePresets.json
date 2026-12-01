@@ -29,7 +29,9 @@
       "displayName": "The gate's build: GCC at -O2 -g with assertions (NDEBUG not defined)",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g"
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g",
+        "LUNAD_PYTHON": "ON",
+        "Python_EXECUTABLE": "${sourceDir}/.venv-python/bin/python"
       }
     },
     {
@@ -38,7 +40,9 @@
       "inherits": "base",
       "toolchainFile": "${sourceDir}/cmake/toolchains/clang22.cmake",
       "cacheVariables": {
-        "CMAKE_EXE_LINKER_FLAGS": "-fuse-ld=mold"
+        "CMAKE_EXE_LINKER_FLAGS": "-fuse-ld=mold",
+        "LUNAD_PYTHON": "ON",
+        "Python_EXECUTABLE": "${sourceDir}/.venv-python/bin/python"
       }
     },
     {
@@ -46,7 +50,8 @@
       "displayName": "Clang 22, AddressSanitizer + UndefinedBehaviorSanitizer",
       "inherits": "clang",
       "cacheVariables": {
-        "LUNAD_SANITIZE": "address,undefined"
+        "LUNAD_SANITIZE": "address,undefined",
+        "LUNAD_PYTHON": "OFF"
       }
     },
     {
@@ -56,7 +61,8 @@
       "cacheVariables": {
         "LUNAD_CUDA": "ON",
         "CMAKE_CUDA_COMPILER": "/usr/local/cuda-13.5/bin/nvcc",
-        "CMAKE_CUDA_ARCHITECTURES": "86;75"
+        "CMAKE_CUDA_ARCHITECTURES": "86;75",
+        "LUNAD_PYTHON": "OFF"
       }
     }
   ],

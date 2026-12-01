@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MPL-2.0
 # This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
 # not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
-# The continuous integration, kept light on GitHub's hosted runners: GCC 16's build and its tests (the gate preset),
-# clang-format and the licence notices. Clang, the sanitizers, the CUDA tests and clang-tidy are tools/check.sh's, run
+# The continuous integration, kept light on GitHub's hosted runners: GCC 16's build and its tests (the gate preset, with
+# the Python module and its tests), clang-format, the licence notices, the guide's code and the documentation site. Clang, the sanitizers, the CUDA tests and clang-tidy are tools/check.sh's, run
 # before each commit (CONTRIBUTING.md).
 name: CI
 
@@ -34,9 +34,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - name: Python 3.12 with nanobind and numpy (.venv-python, as the presets expect)
+        run: |
+          uv venv --python 3.12 .venv-python
+          uv pip install --python .venv-python/bin/python nanobind==3.1.0 numpy
       - name: Build and test (GCC 16)
         run: bash tools/check.sh gate
-      - name: Format and licence notices
+      - name: Format, licence notices and the guide's code
         run: |
           bash tools/check.sh format
           bash tools/check.sh licence
+          bash tools/check.sh docs
+      - name: The documentation site (Sphinx, as Read the Docs builds it)
+        run: |
+          uv venv --python 3.12 .venv-docs
+          uv pip install --python .venv-docs/bin/python -r docs/requirements.txt
+          bash tools/check.sh site

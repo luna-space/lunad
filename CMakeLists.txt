@@ -3,7 +3,7 @@
 # not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
 cmake_minimum_required(VERSION 3.30)
 project(lunad
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "lunad: forward-mode automatic differentiation by dual numbers, for host and CUDA device code"
     LANGUAGES CXX)
 
@@ -11,6 +11,7 @@ option(LUNAD_BUILD_TESTS "Build lunad's tests" ${PROJECT_IS_TOP_LEVEL})
 option(LUNAD_FETCH_EIGEN "Fetch Eigen 5.0.1 where no Eigen3::Eigen target exists" ON)
 option(LUNAD_WERROR "Warnings as errors in lunad's own targets" OFF)
 option(LUNAD_CUDA "Build the CUDA tests (needs a CUDA compiler; run where a device is present)" OFF)
+option(LUNAD_PYTHON "Build the Python bindings (needs Python 3.12+ with nanobind)" OFF)
 set(LUNAD_SANITIZE "" CACHE STRING "Sanitizers for the tests, e.g. address,undefined")
 
 include(FetchContent)
@@ -46,7 +47,7 @@ target_link_libraries(lunad INTERFACE "$<BUILD_INTERFACE:${_lunad_eigen}>" "$<IN
 
 # cmake --install: the headers and lunadConfig.cmake, for find_package( lunad ) and the target lunad::lunad.
 option(LUNAD_INSTALL "Install the headers and the CMake package" ${PROJECT_IS_TOP_LEVEL})
-if(LUNAD_INSTALL)
+if(LUNAD_INSTALL AND NOT SKBUILD)
     include(CMakePackageConfigHelpers)
     set(_lunad_cmake_dir "${CMAKE_INSTALL_DATADIR}/cmake/lunad") # header-only: architecture-independent
     install(TARGETS lunad EXPORT lunadTargets)
@@ -107,11 +108,17 @@ if(LUNAD_BUILD_TESTS)
     target_compile_options(lunad_tests PRIVATE ${_lunad_warnings})
     catch_discover_tests(lunad_tests TEST_PREFIX "lunad: " DISCOVERY_MODE PRE_TEST)
 
-    # The README's example: a program that checks its own answer.
+    # The README's example and the guide's (docs/guide), each a program that checks its own answer.
     add_executable(lunad_readme examples/readme.cpp)
     target_link_libraries(lunad_readme PRIVATE lunad::lunad)
     target_compile_options(lunad_readme PRIVATE ${_lunad_warnings})
     add_test(NAME "lunad: the README's example" COMMAND lunad_readme)
+    foreach(_example IN ITEMS getting_started generic)
+        add_executable(lunad_example_${_example} examples/${_example}.cpp)
+        target_link_libraries(lunad_example_${_example} PRIVATE lunad::lunad)
+        target_compile_options(lunad_example_${_example} PRIVATE ${_lunad_warnings})
+        add_test(NAME "lunad: example ${_example}.cpp" COMMAND lunad_example_${_example})
+    endforeach()
 
     # Device code: the kernels by nvcc (FMA contraction off, so that the device's results are bitwise the host's), the
     # test by the host compiler, which never sees CUDA.
@@ -134,4 +141,8 @@ if(LUNAD_BUILD_TESTS)
         target_compile_options(lunad_cuda_tests PRIVATE ${_lunad_warnings})
         catch_discover_tests(lunad_cuda_tests TEST_PREFIX "lunad: " DISCOVERY_MODE PRE_TEST)
     endif()
+endif()
+
+if(LUNAD_PYTHON)
+    add_subdirectory(python)
 endif()
