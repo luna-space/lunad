@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was
+# not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/.
+# The continuous integration, kept light on GitHub's hosted runners: GCC 16's build and its tests (the gate preset),
+# clang-format and the licence notices. Clang, the sanitizers, the CUDA tests and clang-tidy are tools/check.sh's, run
+# before each commit (CONTRIBUTING.md).
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gcc:
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    timeout-minutes: 30
+    steps:
+      - name: The tools (Ubuntu 26.04's GCC 16, CMake, Ninja, ccache, clang-format 22)
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
+            ca-certificates git g++-16 cmake ninja-build ccache clang-format-22 python3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and test (GCC 16)
+        run: bash tools/check.sh gate
+      - name: Format and licence notices
+        run: |
+          bash tools/check.sh format
+          bash tools/check.sh licence

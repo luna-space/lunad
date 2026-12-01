@@ -1,0 +1,123 @@
+{
+  "version": 8,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 30,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "LUNAD_WERROR": "ON",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "ccache"
+      }
+    },
+    {
+      "name": "gcc",
+      "displayName": "GCC 16, debug",
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/gcc16.cmake"
+    },
+    {
+      "name": "gate",
+      "inherits": "gcc",
+      "displayName": "The gate's build: GCC at -O2 -g with assertions (NDEBUG not defined)",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O2 -g"
+      }
+    },
+    {
+      "name": "clang",
+      "displayName": "Clang 22, debug",
+      "inherits": "base",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/clang22.cmake",
+      "cacheVariables": {
+        "CMAKE_EXE_LINKER_FLAGS": "-fuse-ld=mold"
+      }
+    },
+    {
+      "name": "asan",
+      "displayName": "Clang 22, AddressSanitizer + UndefinedBehaviorSanitizer",
+      "inherits": "clang",
+      "cacheVariables": {
+        "LUNAD_SANITIZE": "address,undefined"
+      }
+    },
+    {
+      "name": "cuda",
+      "displayName": "GCC 16 with CUDA 13.5's nvcc: the device tests (sm_86, sm_75); CUDA_ARCHITECTURES to override",
+      "inherits": "gate",
+      "cacheVariables": {
+        "LUNAD_CUDA": "ON",
+        "CMAKE_CUDA_COMPILER": "/usr/local/cuda-13.5/bin/nvcc",
+        "CMAKE_CUDA_ARCHITECTURES": "86;75"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "gcc",
+      "configurePreset": "gcc"
+    },
+    {
+      "name": "gate",
+      "configurePreset": "gate"
+    },
+    {
+      "name": "clang",
+      "configurePreset": "clang"
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan"
+    },
+    {
+      "name": "cuda",
+      "configurePreset": "cuda"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "jobs": 12
+      }
+    },
+    {
+      "name": "gcc",
+      "inherits": "base",
+      "configurePreset": "gcc"
+    },
+    {
+      "name": "gate",
+      "inherits": "base",
+      "configurePreset": "gate"
+    },
+    {
+      "name": "clang",
+      "inherits": "base",
+      "configurePreset": "clang"
+    },
+    {
+      "name": "asan",
+      "inherits": "base",
+      "configurePreset": "asan"
+    },
+    {
+      "name": "cuda",
+      "inherits": "base",
+      "configurePreset": "cuda"
+    }
+  ]
+}
