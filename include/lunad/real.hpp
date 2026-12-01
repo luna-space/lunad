@@ -39,6 +39,12 @@ namespace lunad
 //   static T atan2( const T& y, const T& x );
 //   static T pow( const T&, const Primal& p );              constant exponent p
 //
+// and, optionally (not in the concept Real: a type without them is still a scalar, and lunad's functions of these
+// names need them),
+//
+//   static T sinh, cosh, tanh ( const T& );
+//   static T pow( const T& x, const T& y );                 variable exponent y (T other than its primal type)
+//
 // all LUNAD_HD and noexcept.
 template< class T >
 struct RealTraits
@@ -86,6 +92,9 @@ struct RealTraits< F >
     LUNAD_HD static F abs( const F& x ) noexcept { return std::fabs( x ); }
     LUNAD_HD static F atan2( const F& y, const F& x ) noexcept { return std::atan2( y, x ); }
     LUNAD_HD static F pow( const F& x, const F& p ) noexcept { return std::pow( x, p ); }
+    LUNAD_HD static F sinh( const F& x ) noexcept { return std::sinh( x ); }
+    LUNAD_HD static F cosh( const F& x ) noexcept { return std::cosh( x ); }
+    LUNAD_HD static F tanh( const F& x ) noexcept { return std::tanh( x ); }
     // clang-format on
 };
 
@@ -145,6 +154,38 @@ template< HasRealTraits T >
 LUNAD_HD T pow( const T& x, const PrimalOf< T >& p ) noexcept
 {
     return RealTraits< T >::pow( x, p );
+}
+
+// The hyperbolic functions, and x^y for a variable exponent y: optional members of RealTraits, which the built-in
+// types and the duals provide.
+template< HasRealTraits T >
+    requires requires( const T& x ) { RealTraits< T >::sinh( x ); }
+LUNAD_HD T sinh( const T& x ) noexcept
+{
+    return RealTraits< T >::sinh( x );
+}
+
+template< HasRealTraits T >
+    requires requires( const T& x ) { RealTraits< T >::cosh( x ); }
+LUNAD_HD T cosh( const T& x ) noexcept
+{
+    return RealTraits< T >::cosh( x );
+}
+
+template< HasRealTraits T >
+    requires requires( const T& x ) { RealTraits< T >::tanh( x ); }
+LUNAD_HD T tanh( const T& x ) noexcept
+{
+    return RealTraits< T >::tanh( x );
+}
+
+// x^y for a variable exponent y, x > 0: the derivative of exp( y log x ), so the logarithm's domain. For a constant
+// exponent use pow( x, p ), which holds for any x. For the primal type itself, pow( x, p ) above.
+template< HasRealTraits T >
+    requires( !std::same_as< T, PrimalOf< T > > ) && requires( const T& x ) { RealTraits< T >::pow( x, x ); }
+LUNAD_HD T pow( const T& x, const T& y ) noexcept
+{
+    return RealTraits< T >::pow( x, y );
 }
 
 // A lunad scalar type (docs/design.md, "Scalar types"): what code generic over its scalar type T may assume of it.

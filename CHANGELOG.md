@@ -4,14 +4,18 @@ Every version of lunad, the newest first. The equations and rules are those of [
 
 ## 0.2.0 (2026-12-01)
 
-Python, and the documentation. The C++ library unchanged.
+Python, the documentation, and the hyperbolic functions.
 
+- **The hyperbolic functions and a variable exponent**: `sinh`, `cosh`, `tanh`, and `pow( x, y )` with a dual exponent
+  (`x > 0`; [docs/design.md](docs/design.md) (4)), for every dual on the host and the device. They are optional members
+  of `RealTraits`: a scalar type of the user's without them is still `Real`. The device's test now runs every
+  elementary function against the host.
 - **Python** (`pip install lunad`, the package `lunad`): `lunad.Dual`, a dual with any number of columns (C++'s
-  `Dual< double, Dynamic >`, nanobind), with Python's operators (`**` for a constant exponent or base), comparisons on
-  values, `repr`, `str` and `format`; lunad's functions for duals and floats (`lunad.sqrt`, `lunad.atan2`, ...); the
-  methods numpy calls on arrays of duals (`np.sqrt`, `np.sin`, ...), so that numpy functions run on them; and, in
-  Python, `jacobian( f, *x )`, `gradient`, `derivative`, `constant`, `seed`, `values` and `derivatives`, with the C++
-  shapes. Linux wheels for CPython 3.12 to 3.14 (cibuildwheel), published to PyPI by trusted publishing.
+  `Dual< double, Dynamic >`, nanobind), with Python's operators (`**` for a constant or dual exponent, or a constant
+  base), comparisons on values, `repr`, `str` and `format`; lunad's functions for duals and floats (`lunad.sqrt`,
+  `lunad.atan2`, ...); the methods numpy calls on arrays of duals (`np.sqrt`, `np.sin`, ...), so that numpy functions
+  run on them; and, in Python, `jacobian( f, *x )`, `gradient`, `derivative`, `constant`, `seed`, `values` and
+  `derivatives`, with the C++ shapes. Linux wheels for CPython 3.12 to 3.14 (cibuildwheel), published to PyPI by trusted publishing.
 - **The guide** ([docs/guide](docs/guide/README.md)): getting started in C++ and Python, generic code in C++
   (conditionals, storage, Hessians by nested duals, vector duals and Jacobians, device code), Python, and a reference
   of every type and function. Its code is four programs in [examples/](examples), in C++ and Python, which the tests

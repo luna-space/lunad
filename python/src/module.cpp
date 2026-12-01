@@ -131,6 +131,9 @@ NB_MODULE( _lunad, m )
             "__pow__", []( const D& x, double p ) { return lunad::pow( x, p ); }, "p"_a,
             "x ** p for a constant exponent p." )
         .def(
+            "__pow__", []( const D& x, const D& y ) { return lunad::pow( x, y ); }, "y"_a,
+            "x ** y for a variable exponent y, x > 0." )
+        .def(
             "__rpow__", []( const D& x, double c ) { return constant_to_the( c, x ); }, "c"_a,
             "c ** x for a constant base c." )
         .def( "__abs__", []( const D& x ) { return lunad::abs( x ); } )
@@ -171,7 +174,10 @@ NB_MODULE( _lunad, m )
         .def( "arctan2", []( const D& y, const D& x ) { return lunad::atan2( y, x ); } )
         .def( "arctan2", []( const D& y, double x ) { return lunad::atan2( y, D{ x } ); } )
         .def( "exp", []( const D& x ) { return lunad::exp( x ); } )
-        .def( "log", []( const D& x ) { return lunad::log( x ); } );
+        .def( "log", []( const D& x ) { return lunad::log( x ); } )
+        .def( "sinh", []( const D& x ) { return lunad::sinh( x ); } )
+        .def( "cosh", []( const D& x ) { return lunad::cosh( x ); } )
+        .def( "tanh", []( const D& x ) { return lunad::tanh( x ); } );
     // NOLINTEND(misc-redundant-expression)
 
     both( m, "sqrt", []( const auto& x ) { return lunad::sqrt( x ); }, "The square root." );
@@ -184,6 +190,9 @@ NB_MODULE( _lunad, m )
     both( m, "atan", []( const auto& x ) { return lunad::atan( x ); }, "The arc tangent." );
     both( m, "exp", []( const auto& x ) { return lunad::exp( x ); }, "The exponential." );
     both( m, "log", []( const auto& x ) { return lunad::log( x ); }, "The natural logarithm." );
+    both( m, "sinh", []( const auto& x ) { return lunad::sinh( x ); }, "The hyperbolic sine." );
+    both( m, "cosh", []( const auto& x ) { return lunad::cosh( x ); }, "The hyperbolic cosine." );
+    both( m, "tanh", []( const auto& x ) { return lunad::tanh( x ); }, "The hyperbolic tangent." );
     both(
         m, "abs", []( const auto& x ) { return lunad::abs( x ); },
         "The absolute value (its derivative's sign from the value's, +1 at 0)." );
@@ -199,5 +208,9 @@ NB_MODULE( _lunad, m )
     m.def(
         "pow", []( const D& x, double p ) { return lunad::pow( x, p ); }, "x"_a, "p"_a,
         "x ** p for a constant exponent p." );
+    m.def(
+        "pow", []( const D& x, const D& y ) { return lunad::pow( x, y ); }, "x"_a, "y"_a,
+        "x ** y for a variable exponent y, x > 0." );
+    m.def( "pow", []( double c, const D& x ) { return constant_to_the( c, x ); }, "c"_a, "x"_a );
     m.def( "pow", []( double x, double p ) { return lunad::pow( x, p ); }, "x"_a, "p"_a );
 }

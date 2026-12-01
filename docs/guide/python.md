@@ -6,12 +6,12 @@
 `Dual.variable( value, i, n )` (variable `i` of `n`), or a constant or any dual with `Dual( value, derivatives )`. A dual
 has `value`, `derivatives` (a numpy array, a copy) and `columns`.
 
-- **Arithmetic**: `+ - * /` between duals and with numbers; `x ** p` for a constant exponent and `c ** x` for a
-  constant base; `-x`, `abs( x )`.
+- **Arithmetic**: `+ - * /` between duals and with numbers; `x ** p` for a constant exponent, `x ** y` for a dual
+  one (`x > 0`) and `c ** x` for a constant base; `-x`, `abs( x )`.
 - **Comparisons** compare values and give a `bool`, so `if`, `min` and `max` work; they choose a branch, and the
   derivatives are those of the branch taken.
 - **Functions**: `lunad.sqrt`, `cbrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `log`, `abs`, `pow`,
-  `square` and `cube` take a dual or a float, so that one function runs on both. Python's `math` functions refuse duals
+  `sinh`, `cosh`, `tanh`, `square` and `cube` take a dual or a float, so that one function runs on both. Python's `math` functions refuse duals
   (a `TypeError`): they would take the value and drop the derivatives.
 - **Formatting**: `repr( x )` is `Dual(1.5, [1.0, 0.0])`, `str( x )` is `1.5 [1, 0]`, and `format( x, ".3f" )` is
   `1.500 [1.000, 0.000]`, the spec applied to every number.
@@ -22,7 +22,7 @@ The value of a dual computation is the float computation's, to the bit, for the 
 
 numpy arrays of duals (`dtype=object`) work with numpy's arithmetic, sums and products (`np.sum`, `@`, `np.dot`) and its
 functions `np.sqrt`, `np.cbrt`, `np.sin`, `np.cos`, `np.tan`, `np.arcsin`, `np.arccos`, `np.arctan`, `np.arctan2`,
-`np.exp`, `np.log`, `np.abs`, `np.square` and `np.power`, which call each dual's method or operator of that name. So a function of numpy arrays runs on
+`np.exp`, `np.log`, `np.sinh`, `np.cosh`, `np.tanh`, `np.abs`, `np.square` and `np.power`, which call each dual's method or operator of that name. So a function of numpy arrays runs on
 arrays of duals unchanged:
 
 <!-- example: examples/numpy_arrays.py#function -->

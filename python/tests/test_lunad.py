@@ -65,6 +65,27 @@ class TestDual(unittest.TestCase):
             self.assertAlmostEqual(f.derivatives[0], central(lambda t: mixed(t, y0), x0), places=7)
             self.assertAlmostEqual(f.derivatives[1], central(lambda t: mixed(x0, t), y0), places=7)
 
+    def test_hyperbolic_and_variable_exponent(self):
+        x, y = Dual.variable(0.7, 0, 2), Dual.variable(-1.2, 1, 2)
+        for f, value, slope in (
+            (lunad.sinh, math.sinh, math.cosh),
+            (lunad.cosh, math.cosh, math.sinh),
+            (lunad.tanh, math.tanh, lambda t: 1.0 - math.tanh(t) ** 2),
+        ):
+            self.assertEqual(f(x).value, value(0.7))
+            self.assertEqual(f(0.7), value(0.7))
+            self.assertAlmostEqual(f(x).derivatives[0], slope(0.7), places=15)
+        r = lunad.seed([0.5, 2.0])
+        np.testing.assert_allclose(lunad.derivatives(np.tanh(r)), np.diag(1.0 - np.tanh([0.5, 2.0]) ** 2), rtol=1e-15)
+        np.testing.assert_allclose(lunad.derivatives(np.sinh(r) + np.cosh(r)), np.diag(np.exp([0.5, 2.0])), rtol=1e-15)
+        p = x**y  # a variable exponent: x > 0
+        self.assertEqual(p.value, 0.7**-1.2)
+        np.testing.assert_allclose(p.derivatives, [-1.2 * 0.7**-2.2, 0.7**-1.2 * math.log(0.7)], rtol=1e-15)
+        self.assertEqual(lunad.pow(x, y).derivatives.tolist(), p.derivatives.tolist())
+        q = lunad.pow(2.0, y)
+        self.assertEqual(q.value, 2.0**-1.2)
+        np.testing.assert_allclose(q.derivatives, [0.0, math.log(2.0) * 2.0**-1.2], rtol=1e-15)
+
     def test_values_bitwise(self):
         for x0, y0 in ((0.7, -1.3), (2.5, 0.4), (3.9, 1.8)):
             self.assertEqual(mixed(Dual.variable(x0, 0, 2), Dual.variable(y0, 1, 2)).value, mixed(x0, y0))

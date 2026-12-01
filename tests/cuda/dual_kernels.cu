@@ -10,6 +10,7 @@
 #include "lunad/dual.hpp"
 #include "lunad/storage.hpp"
 
+#include "../test_functions.hpp"
 #include "../two_body_dual.hpp"
 #include "dual_kernels.hpp"
 
@@ -26,6 +27,19 @@ __global__ void two_body_kernel(
     if ( i < n_points )
     {
         test::two_body_jacobian< D >( positions + 3 * i, mu, accel + 3 * i, jacobian + 9 * i );
+    }
+}
+
+__global__ void every_function_kernel( const double* x, const double* y, double* out, std::size_t n_points )
+{
+    using D = Dual< double, Static< 2 > >;
+    const std::size_t i{ blockIdx.x * static_cast< std::size_t >( blockDim.x ) + threadIdx.x };
+    if ( i < n_points )
+    {
+        const D r{ test::every_function( D::variable( x[i], 0 ), D::variable( y[i], 1 ) ) };
+        out[3 * i] = r.v;
+        out[3 * i + 1] = r.d[0];
+        out[3 * i + 2] = r.d[1];
     }
 }
 
@@ -89,6 +103,52 @@ LaunchResult two_body_jacobian_on_device(
     cudaFree( d_pos );
     cudaFree( d_acc );
     cudaFree( d_jac );
+    return r;
+}
+
+LaunchResult every_function_on_device( const double* x, const double* y, double* out, std::size_t n_points )
+{
+    double* d_x{ nullptr };
+    double* d_y{ nullptr };
+    double* d_out{ nullptr };
+    const std::size_t b1{ n_points * sizeof( double ) };
+    const std::size_t b3{ 3 * b1 };
+    LaunchResult r{};
+    cudaError_t e{ cudaSuccess };
+    if ( ( e = cudaMalloc( &d_x, b1 ) ) != cudaSuccess || ( e = cudaMalloc( &d_y, b1 ) ) != cudaSuccess ||
+         ( e = cudaMalloc( &d_out, b3 ) ) != cudaSuccess )
+    {
+        r.message = std::string{ "cudaMalloc: " } + cudaGetErrorString( e );
+    }
+    else if (
+        ( e = cudaMemcpy( d_x, x, b1, cudaMemcpyHostToDevice ) ) != cudaSuccess ||
+        ( e = cudaMemcpy( d_y, y, b1, cudaMemcpyHostToDevice ) ) != cudaSuccess )
+    {
+        r.message = std::string{ "cudaMemcpy H2D: " } + cudaGetErrorString( e );
+    }
+    else
+    {
+        const unsigned block{ 128 };
+        const auto grid{ static_cast< unsigned >( ( n_points + block - 1 ) / block ) };
+        // clang-format off
+        every_function_kernel<<<grid, block>>>( d_x, d_y, d_out, n_points );
+        // clang-format on
+        if ( ( e = cudaGetLastError() ) != cudaSuccess || ( e = cudaDeviceSynchronize() ) != cudaSuccess )
+        {
+            r.message = std::string{ "kernel: " } + cudaGetErrorString( e );
+        }
+        else if ( ( e = cudaMemcpy( out, d_out, b3, cudaMemcpyDeviceToHost ) ) != cudaSuccess )
+        {
+            r.message = std::string{ "cudaMemcpy D2H: " } + cudaGetErrorString( e );
+        }
+        else
+        {
+            r.ok = true;
+        }
+    }
+    cudaFree( d_x );
+    cudaFree( d_y );
+    cudaFree( d_out );
     return r;
 }
 

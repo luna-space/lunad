@@ -33,7 +33,8 @@ Namespace `lunad`; header-only. The headers marked *device* are callable from CU
 
 **Functions** (`T` any `Real`): `sqrt`, `cbrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `exp`, `log`, `abs`,
 `square`, `cube` of `T`; `atan2( y, x )`; `pow( x, p )` with a constant `p` of the primal type; `select( mask, a, b )`;
-`primal( x )` (the innermost `double`).
+`primal( x )` (the innermost `double`). Where `T` has them (`double`, `float`, every dual): `sinh`, `cosh`, `tanh`, and
+`pow( x, y )` with a variable exponent `y` of type `T`, `x > 0`.
 
 **Vectors** (`lunad/jacobian.hpp`): `seed< D >( x, first = 0, columns = 0 )` (a `Vector< D, M >` of variables in columns
 `first ...`; `columns` for run-time storage, `first + M` by default), `values( y )`, `jacobian( y )` (`M × columns`),
@@ -52,12 +53,12 @@ The package `lunad`:
 | `Dual( value, derivatives=[] )` | a dual of any number of columns |
 | `Dual.variable( value, i, n )` | variable `i` of `n` |
 | `x.value`, `x.derivatives`, `x.columns` | the value, the columns (a numpy array, a copy), their number |
-| `+ - * /`, `**` (a constant exponent), `c ** x`, `-x`, `abs( x )` | the chain rule, with duals and numbers |
+| `+ - * /`, `x ** y` (`y` a constant, or a dual and `x > 0`), `c ** x`, `-x`, `abs( x )` | the chain rule, with duals and numbers |
 | `< <= > >= == !=` | the values compared: a `bool` |
 | `repr`, `str`, `format( x, spec )` | `Dual(1.5, [1.0])`, `1.5 [1]`, the spec on every number |
 | `x.sqrt()`, `x.sin()`, ... `x.arctan2( y )` | the methods numpy calls on arrays of duals |
-| `sqrt`, `cbrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `exp`, `log`, `abs`, `square`, `cube` | of a dual or a float |
-| `atan2( y, x )`, `pow( x, p )` | of duals or floats (`p` a constant) |
+| `sqrt`, `cbrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `exp`, `log`, `abs`, `sinh`, `cosh`, `tanh`, `square`, `cube` | of a dual or a float |
+| `atan2( y, x )`, `pow( x, y )` | of duals or floats (for a dual exponent `y`, `x > 0`) |
 | `jacobian( f, *x )` | the value and one block per input: float, vector or matrix by the shapes |
 | `gradient( f, *x )`, `derivative( f, x )` | `jacobian`, for a scalar function, for a scalar input |
 | `constant( x )` | an input passed through, not differentiated |

@@ -25,4 +25,8 @@ int device_count() noexcept;
 LaunchResult two_body_jacobian_on_device(
     const double* positions, double mu, double* accel, double* jacobian, std::size_t n_points, bool bounded );
 
+// For each point i, test::every_function( x[i], y[i] ) (test_functions.hpp) with a dual of two columns seeded on
+// ( x, y ): the value and the two derivatives to out[3i .. 3i+2].
+LaunchResult every_function_on_device( const double* x, const double* y, double* out, std::size_t n_points );
+
 } // namespace lunad::cuda_test

@@ -76,6 +76,18 @@ static_assert( !MultipliesBy< D2, int > );
 static_assert( MultipliesBy< D2, double > );
 static_assert( !MultipliesBy< Dual< float, Static< 2 > >, double > ); // double constants do not narrow silently
 static_assert( MultipliesBy< Dual< float, Static< 2 > >, float > );
+// The optional functions (real.hpp): the built-in types and the duals have them, at every level of nesting.
+template< class T >
+concept HasHyperbolic = requires( const T x ) {
+    lunad::sinh( x );
+    lunad::cosh( x );
+    lunad::tanh( x );
+};
+template< class T >
+concept HasVariablePow = requires( const T x ) { lunad::pow( x, x ); };
+static_assert( HasHyperbolic< double > && HasHyperbolic< float > && HasHyperbolic< D1 > );
+static_assert( HasHyperbolic< Dual< Dual< double, Static< 2 > >, Static< 2 > > > );
+static_assert( HasVariablePow< D1 > && HasVariablePow< Dual< Dual< double, Static< 2 > >, Static< 2 > > > );
 
 // ---- arithmetic, (1) to (3) ------------------------------------------------------------------------
 
@@ -175,6 +187,9 @@ TEST_CASE( "Elementary function derivatives match the complex step", "[dual]" )
     check_elementary( "atan", m::atan< D1 >, m::atan< double >, []( Complex z ) { return std::atan( z ); }, -50.0, 50.0 );
     check_elementary( "exp", m::exp< D1 >, m::exp< double >, []( Complex z ) { return std::exp( z ); }, -20.0, 20.0 );
     check_elementary( "log", m::log< D1 >, m::log< double >, []( Complex z ) { return std::log( z ); }, 1e-6, 1e6 );
+    check_elementary( "sinh", m::sinh< D1 >, m::sinh< double >, []( Complex z ) { return std::sinh( z ); }, -10.0, 10.0 );
+    check_elementary( "cosh", m::cosh< D1 >, m::cosh< double >, []( Complex z ) { return std::cosh( z ); }, -10.0, 10.0 );
+    check_elementary( "tanh", m::tanh< D1 >, m::tanh< double >, []( Complex z ) { return std::tanh( z ); }, -1.5, 1.5 );
     // clang-format on
 }
 
@@ -254,6 +269,38 @@ TEST_CASE( "pow, cbrt, atan2 and abs derivatives", "[dual]" )
         const D1 ab{ m::abs( D1::variable( s, 0 ) ) };
         CHECK( ab.v == std::fabs( s ) );
         CHECK( ab.d[0] == ( s < 0.0 ? -1.0 : 1.0 ) );
+    }
+}
+
+TEST_CASE( "pow with a variable exponent, first and second derivatives", "[dual]" )
+{
+    namespace m = lunad;
+    using DD = Dual< D2, Static< 2 > >;
+    std::mt19937_64 rng{ 11 };
+    std::uniform_real_distribution< double > pos{ 1e-2, 1e2 };
+    std::uniform_real_distribution< double > any{ -3.0, 3.0 };
+    for ( int i{ 0 }; i < 500; ++i )
+    {
+        // x^y: d/dx = y x^(y - 1), d/dy = x^y log x.
+        const double x{ pos( rng ) };
+        const double y{ any( rng ) };
+        const D2 p{ m::pow( D2::variable( x, 0 ), D2::variable( y, 1 ) ) };
+        CHECK( same_bits( p.v, std::pow( x, y ) ) );
+        CHECK_THAT(
+            p.d[0],
+            WithinRel( complex_step( [y]( std::complex< double > z ) { return std::pow( z, y ); }, x ), 1e-14 ) );
+        CHECK_THAT(
+            p.d[1],
+            WithinRel( complex_step( [x]( std::complex< double > z ) { return std::pow( x, z ); }, y ), 1e-14 ) );
+        // A constant exponent as a dual gives the constant exponent's derivative, bitwise.
+        CHECK( same_bits( m::pow( D2::variable( x, 0 ), D2{ y } ).d[0], m::pow( D2::variable( x, 0 ), y ).d[0] ) );
+
+        // Nested: d2/dx dy = x^(y - 1) ( 1 + y log x ), both ways round.
+        const DD h{ m::pow( DD::variable( D2::variable( x, 0 ), 0 ), DD::variable( D2::variable( y, 1 ), 1 ) ) };
+        const double mixed{ std::pow( x, y - 1.0 ) * ( 1.0 + y * std::log( x ) ) };
+        const double scale{ std::pow( x, y - 1.0 ) * ( 1.0 + std::fabs( y * std::log( x ) ) ) };
+        CHECK( std::fabs( h.d[0].d[1] - mixed ) <= 1e-14 * scale );
+        CHECK( std::fabs( h.d[1].d[0] - mixed ) <= 1e-14 * scale );
     }
 }
 

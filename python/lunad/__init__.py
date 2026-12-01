@@ -33,14 +33,17 @@ from ._lunad import (
     atan2,
     cbrt,
     cos,
+    cosh,
     cube,
     exp,
     log,
     pow,  # noqa: A004 (lunad's, for duals and floats)
     sin,
+    sinh,
     sqrt,
     square,
     tan,
+    tanh,
 )
 
 __all__ = [
@@ -55,6 +58,7 @@ __all__ = [
     "cbrt",
     "constant",
     "cos",
+    "cosh",
     "cube",
     "derivative",
     "derivatives",
@@ -65,9 +69,11 @@ __all__ = [
     "pow",
     "seed",
     "sin",
+    "sinh",
     "sqrt",
     "square",
     "tan",
+    "tanh",
     "values",
 ]
 

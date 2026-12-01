@@ -440,6 +440,46 @@ struct RealTraits< Dual< T, G > >
         return chain( x, lunad::pow( x.v, p ), p * lunad::pow( x.v, p - Primal{ 1.0 } ) );
     }
 
+    // pow(u, w) for a variable exponent w, u > 0: d = w u^(w - 1) u.d + u^w log(u) w.d.
+    LUNAD_HD static D pow( const D& x, const D& y ) noexcept
+        requires requires( const T& u ) {
+            lunad::pow( u, u );
+            lunad::log( u );
+        }
+    {
+        const T value{ lunad::pow( x.v, y.v ) };
+        const T dx{ y.v * lunad::pow( x.v, y.v - Primal{ 1.0 } ) };
+        const T dy{ value * lunad::log( x.v ) };
+        D r{ value };
+        const std::size_t n{ D::Storage::merged_size( x.d, y.d ) };
+        r.d.resize( n );
+        for ( std::size_t i{ 0 }; i < n; ++i )
+        {
+            r.d[i] = dx * x.d.get( i ) + dy * y.d.get( i );
+        }
+        return r;
+    }
+
+    // sinh' = cosh(u), cosh' = sinh(u), tanh' = 1 - tanh(u)^2; where T has them.
+    LUNAD_HD static D sinh( const D& x ) noexcept
+        requires requires( const T& u ) { lunad::sinh( u ); }
+    {
+        return chain( x, lunad::sinh( x.v ), lunad::cosh( x.v ) );
+    }
+
+    LUNAD_HD static D cosh( const D& x ) noexcept
+        requires requires( const T& u ) { lunad::cosh( u ); }
+    {
+        return chain( x, lunad::cosh( x.v ), lunad::sinh( x.v ) );
+    }
+
+    LUNAD_HD static D tanh( const D& x ) noexcept
+        requires requires( const T& u ) { lunad::tanh( u ); }
+    {
+        const T t{ lunad::tanh( x.v ) };
+        return chain( x, t, Primal{ 1.0 } - lunad::square( t ) );
+    }
+
 private:
     LUNAD_HD static constexpr D chain( const D& x, const T& value, const T& slope ) noexcept
     {

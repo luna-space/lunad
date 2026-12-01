@@ -31,6 +31,8 @@ The elementary functions and their derivatives:
 | `abs(u)` | `±1` by the sign of `u.v` (`+1` at `0` and `−0`) |
 | `atan2(y, x)` | `(x dy − y dx) / (x² + y²)` |
 | `pow(u, p)`, constant `p` | `p u^(p − 1)` |
+| `pow(u, w)`, variable `w`, `u > 0` | `w u^(w − 1) du + u^w log(u) dw` |
+| `sinh, cosh, tanh` | `cosh(u), sinh(u), 1 − tanh(u)²` |
 | `square, cube` | `2u, 3u²`; values bitwise `u·u` and `(u·u)·u` |
 
 **The rules:**
@@ -73,12 +75,14 @@ allocation where it is known at run time alone; `Dynamic` is for many columns on
 
 Code generic over its scalar `T` uses the operators, the constants of `T`'s primal type (`2.0 * x`), and lunad's
 functions: `sqrt`, `cbrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `log`, `abs`, `pow`,
-`square`, `cube`, `select` and `primal`, called as `lunad::sqrt( x )`, or unqualified in a namespace with
+`sinh`, `cosh`, `tanh`, `square`, `cube`, `select` and `primal`, called as `lunad::sqrt( x )`, or unqualified in a namespace with
 `using lunad::sqrt;` (for `double`, argument-dependent lookup does not find them, and the C library's `::sqrt` would
 win over a using-directive). The concept `lunad::Real< T >` states what such code may assume.
 
 A scalar type is one for which `lunad::RealTraits< T >` is specialised: `double`, `float` and every `Dual` are. A
-user's own scalar type (an interval, a SIMD lane type) joins by specialising it with the functions above.
+user's own scalar type (an interval, a SIMD lane type) joins by specialising it with the functions above; the
+hyperbolic functions and `pow` with a variable exponent are optional (not in `Real`), so a type without them is still
+a scalar, and those functions alone refuse it.
 
 ## Vector duals
 
@@ -126,4 +130,5 @@ function generic over its scalar runs in a kernel with `Static` or `Bounded` dua
 results where it uses `+ − × /` and `sqrt` alone, with contraction off on both sides (nvcc's `--fmad=false`); the
 other elementary functions are the device library's, which may differ from the host's in the last bit. The tests run
 scalar duals on a device, with `Static` and with `Bounded` storage: the two-body acceleration's Jacobian, bitwise the
-host's (the `cuda` preset, nvcc 13 with GCC 16).
+host's, and every elementary function, to the last bits the two libraries differ by (the `cuda` preset, nvcc 13 with
+GCC 16).

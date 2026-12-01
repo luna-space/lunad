@@ -6,6 +6,8 @@ A function generic over its scalar `T` may use the arithmetic operators between 
 (`2.0 * x`, not `2 * x`: integers do not convert implicitly), comparisons, and lunad's functions: `sqrt`, `cbrt`, `sin`,
 `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `log`, `abs`, `pow` (a constant exponent), `square`, `cube`,
 `select` and `primal`. The concept `lunad::Real< T >` states exactly this; `double`, `float` and every dual satisfy it.
+They also have `sinh`, `cosh`, `tanh` and `pow( x, y )` with a variable exponent (`x > 0`), which a scalar type of
+your own may leave out.
 
 Call the functions qualified, `lunad::sqrt( x )`, or unqualified in a namespace that has `using lunad::sqrt;`: for
 `double`, argument-dependent lookup finds nothing, and a using-directive (`using namespace lunad;`) would let the C
